@@ -9,24 +9,23 @@ module McpTools
       token.
 
       Run the returned command as it is, in a shell that already has
-      `LPDATA_EMAIL`, `LPDATA_PASSWORD` and optionally `LPDATA_URL` in its
-      environment, and that has `jq` installed. The shell expands those
-      variables, so the command text never contains the password or the token.
-      Do not print, echo or paste the token anywhere.
+      `LPDATA_TOKEN` and optionally `LPDATA_URL` in its environment.
+      `LPDATA_TOKEN` is an LPData API token, the same kind this MCP session
+      authenticates with. The shell expands the variable, so the command text
+      never contains the token. Do not print, echo or paste the token anywhere.
 
-      Those variables are a channel of their own: they are NOT the credential
-      headers this MCP session is configured with, and a client launched from an
-      application icon or an editor extension does not inherit a login shell, so
-      they can easily be missing here even though the session authenticated fine.
-      Check with `printenv LPDATA_EMAIL LPDATA_PASSWORD` before running the
-      command. If they are empty the command still runs: `sign_in` answers 401,
-      `jq` turns that into `null`, and the upload goes out as
-      `Authorization: Bearer null` and takes another 401. That 401 means an empty
-      environment, not a wrong password, so fix the environment rather than
-      asking the user to re-check their account.
+      The shell environment is not the MCP client configuration: a client
+      launched from an application icon or an editor extension does not inherit
+      a login shell, so `LPDATA_TOKEN` can be missing here even though this
+      session authenticated fine. Check with `printenv LPDATA_TOKEN` before
+      running the command. With the variable empty the upload still goes out and
+      takes a 401 saying "You need to sign in or sign up before continuing": that
+      means an empty environment, not a revoked token, so fix the environment.
+      A 401 saying "Invalid or revoked API token" means the token itself is
+      wrong or was revoked.
 
-      The second curl prints the uploaded asset as JSON. Take its `public_url`
-      and use it as the `value` of a `hosted_file` Editable Field.
+      The command prints the uploaded asset as JSON. Take its `public_url` and
+      use it as the `value` of a `hosted_file` Editable Field.
     DESCRIPTION
 
     input_schema(
@@ -43,12 +42,8 @@ module McpTools
       text_response(<<~COMMAND)
         FILE=#{shell_quote(file_path)}
 
-        TOKEN=$(curl -s -X POST "${LPDATA_URL:-https://api.lpdata.io}/auth/sign_in" \\
-          -H 'Content-Type: application/json' \\
-          -d "{\\"user\\":{\\"email\\":\\"$LPDATA_EMAIL\\",\\"password\\":\\"$LPDATA_PASSWORD\\"}}" | jq -r .access_token)
-
         curl -s -X POST "${LPDATA_URL:-https://api.lpdata.io}/assets" \\
-          -H "Authorization: Bearer $TOKEN" -F "asset[file]=@$FILE"
+          -H "Authorization: Bearer $LPDATA_TOKEN" -F "asset[file]=@$FILE"
       COMMAND
     end
 

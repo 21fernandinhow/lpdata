@@ -11,7 +11,7 @@ A URL base da API é `https://api.lpdata.io`; os endpoints abaixo são relativos
 
 ## Autenticação
 
-Endpoints marcados como autenticados exigem `Authorization: Bearer <access_token>`. Login e cadastro não exigem token. `POST /auth/refresh` recebe o refresh token no corpo. `DELETE /auth/sign_out` exige o refresh token no corpo; o access token no header é opcional, mas recomendado.
+Endpoints marcados como autenticados exigem `Authorization: Bearer <token>`, com o token de acesso do login ou um [token de API](/authentication#tokens-de-api). As rotas de tokens de API aceitam só o token de acesso. Login e cadastro não exigem token. `POST /auth/refresh` recebe o refresh token no corpo. `DELETE /auth/sign_out` exige o refresh token no corpo; o access token no header é opcional, mas recomendado.
 
 | Método | Endpoint | Acesso | Sucesso |
 | --- | --- | --- | --- |
@@ -20,6 +20,9 @@ Endpoints marcados como autenticados exigem `Authorization: Bearer <access_token
 | `POST` | `/auth/refresh` | Refresh token no JSON | `200 OK`; usuário e novo par de tokens |
 | `GET` | `/auth/me` | Bearer | `200 OK`; usuário autenticado |
 | `DELETE` | `/auth/sign_out` | Refresh token no JSON; Bearer opcional | `204 No Content` |
+| `POST` | `/auth/api_tokens` | Bearer com token de acesso | `201 Created`; token de API, com o `token` visível só nesta resposta |
+| `GET` | `/auth/api_tokens` | Bearer com token de acesso | `200 OK`; tokens de API da conta, sem o `token` |
+| `DELETE` | `/auth/api_tokens/:id` | Bearer com token de acesso | `204 No Content` |
 
 ## Landing Pages
 
@@ -49,15 +52,16 @@ Todas as rotas de Assets exigem Bearer token. Upload usa multipart form data no 
 
 | Método | Endpoint | Acesso | Sucesso |
 | --- | --- | --- | --- |
-| `POST` | `/mcp` | Headers `X-LPData-Email` e `X-LPData-Password` | `200 OK`; resposta JSON-RPC do Model Context Protocol |
+| `POST` | `/mcp` | Bearer com token de API | `200 OK`; resposta JSON-RPC do Model Context Protocol |
 
-O endpoint fala o transporte Streamable HTTP do MCP e é feito para um cliente MCP, não para chamadas diretas. As ferramentas cobrem as mesmas operações desta referência; veja [Servidor MCP](/mcp-server). Credencial ausente ou inválida retorna `401 Unauthorized`.
+O endpoint fala o transporte Streamable HTTP do MCP e é feito para um cliente MCP, não para chamadas diretas. As ferramentas cobrem as mesmas operações desta referência; veja [Servidor MCP](/mcp-server). Token de API ausente, inválido ou revogado retorna `401 Unauthorized`. O token de acesso do login não autentica o servidor MCP.
 
 ## Respostas de erro
 
 | Código | Quando ocorre |
 | --- | --- |
-| `401 Unauthorized` | Token ausente, inválido ou credenciais de login incorretas |
+| `401 Unauthorized` | Token ausente, inválido ou revogado, ou credenciais de login incorretas |
+| `403 Forbidden` | Token de API enviado a uma rota de tokens de API, que exige o token de acesso |
 | `404 Not Found` | Identificador inexistente ou recurso que não pertence ao usuário autenticado |
 | `422 Unprocessable Content` | Dados de cadastro, Landing Page ou Asset inválidos; o corpo traz `errors` com as mensagens |
 | `429 Too Many Requests` | Limite da leitura pública excedido (30 ou 1.000 requisições por minuto por IP, veja [Limite de leituras](/public-content#limite-de-leituras)); consulte o header `Retry-After` |

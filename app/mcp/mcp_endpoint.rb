@@ -23,9 +23,7 @@ class McpEndpoint
     request = ActionDispatch::Request.new(env)
 
     Current.set(user: user, base_url: request.base_url, ip_address: request.remote_ip) do
-      status, headers, body = @transport.call(env)
-      authentication.remember(headers["mcp-session-id"])
-      [ status, headers, body ]
+      @transport.call(env)
     end
   end
 

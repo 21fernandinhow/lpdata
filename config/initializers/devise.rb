@@ -273,6 +273,10 @@ Devise.setup do |config|
   #
   # The "*/*" below is required to match Internet Explorer requests.
   # config.navigational_formats = ['*/*', :html, :turbo_stream]
+  #
+  # LPData has no pages to redirect to (ADR 0005). Without this, a multipart
+  # upload that fails authentication gets a 302 instead of a 401.
+  config.navigational_formats = []
 
   # The default HTTP method used to sign out a resource. Default is :delete.
   config.sign_out_via = :delete
@@ -290,6 +294,10 @@ Devise.setup do |config|
   #   warden_config.intercept_401 = false
   #   warden_config.default_strategies(scope: :user).unshift :some_external_strategy
   # end
+  config.warden do |warden_config|
+    # Defined in config/initializers/api_token_strategy.rb.
+    warden_config.default_strategies(scope: :user).unshift :api_token
+  end
 
   # ==> Mountable engine configurations
   # When using Devise inside an engine, let's call it `MyEngine`, and this engine

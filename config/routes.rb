@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   delete "auth/sign_out", to: "auth/sessions#destroy"
   post "auth/refresh", to: "auth/tokens#refresh"
   get "auth/me", to: "auth/users#show"
+  get "auth/api_tokens", to: "auth/api_tokens#index"
+  post "auth/api_tokens", to: "auth/api_tokens#create"
+  delete "auth/api_tokens/:id", to: "auth/api_tokens#destroy"
 
   post "manage/landing_pages", to: "landing_pages#create"
   get "manage/landing_pages", to: "landing_pages#index"

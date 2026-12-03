@@ -7,24 +7,28 @@ description: Connect an agent to LPData and manage content by talking to it.
 
 LPData exposes its management operations as an [MCP](https://modelcontextprotocol.io) server hosted alongside the API, at `https://api.lpdata.io/mcp`. An agent connected to it creates landing pages, writes the Content Document, uploads files and checks the public read without you assembling HTTP calls by hand.
 
-There is nothing to install: you add a URL and your credential to your MCP client.
+There is nothing to install: you add a URL and an API token to your MCP client.
 
 This page is for the **developer** building the landing page. The tools are the same operations described in [Landing Pages](/en/landing-pages) and [Assets](/en/assets), one tool per operation.
 
+## Create an API token
+
+The server identifies you by an [API token](/en/authentication#api-tokens), sent in the `Authorization: Bearer <token>` header. The token gives the same access as your account, does not expire, and can be revoked at any time without changing your password.
+
+Create the token with the access token from sign-in, as shown in [Create an API token](/en/authentication#create-an-api-token). Give it a name that says where it will live, such as `Claude Code on the laptop`. Copy the `token` from the response: it appears only once.
+
 ## Add the server to your MCP client
 
-The server identifies you by the same account you [sign in](/en/authentication) with, sent in two headers: `X-LPData-Email` and `X-LPData-Password`.
-
-Store the credential **literally**, in a configuration file kept outside your repository. In Claude Code:
+Store the token **literally**, in a configuration file kept outside your repository. In Claude Code:
 
 ```sh
 claude mcp add --transport http lpdata https://api.lpdata.io/mcp \
-  -H "X-LPData-Email: <your-email>" -H "X-LPData-Password: <your-password>"
+  -H "Authorization: Bearer lpd_<your-token>"
 
 claude mcp get lpdata   # should answer ✔ Connected
 ```
 
-That writes to local scope, in `~/.claude.json`. In any other client, the equivalent is the same URL with the same two headers:
+That writes to local scope, in `~/.claude.json`. In any other client, the equivalent is the same URL with the same header:
 
 ```json
 {
@@ -33,8 +37,7 @@ That writes to local scope, in `~/.claude.json`. In any other client, the equiva
       "type": "http",
       "url": "https://api.lpdata.io/mcp",
       "headers": {
-        "X-LPData-Email": "<your-email>",
-        "X-LPData-Password": "<your-password>"
+        "Authorization": "Bearer lpd_<your-token>"
       }
     }
   }
@@ -42,39 +45,38 @@ That writes to local scope, in `~/.claude.json`. In any other client, the equiva
 ```
 
 <Warning>
-That file now holds your password. Keep it outside your repository and **do not commit it**.
+That file now holds your API token. Keep it outside your repository and **do not commit it**. If it leaks, [revoke the token](/en/authentication#revoke-an-api-token): it stops working immediately.
 </Warning>
 
-### Why not `${LPDATA_EMAIL}` in the configuration
+### Why not `${LPDATA_TOKEN}` in the configuration
 
 Referencing environment variables from the configuration looks safer, and it does work — as long as the MCP client inherits your shell environment. A client launched from its application icon or from an editor extension **does not read your `~/.zshrc`**: the variable arrives empty and the connection fails.
 
-The symptom is treacherous because it depends on how you opened the program: it works when you start from a terminal and fails when you start from the icon, which reads as intermittence with no cause. That is why the literal credential, kept outside the repository, is the recommended route.
+The symptom is treacherous because it depends on how you opened the program: it works when you start from a terminal and fails when you start from the icon, which reads as intermittence with no cause. That is why the literal token, kept outside the repository, is the recommended route.
 
-The credential says **who** is calling: each person registers their own and sees only their own Landing Pages and Assets. There is no login, logout or refresh tool, and no token is ever handed to the agent.
+The token says **who** is calling: each person creates their own and sees only their own Landing Pages and Assets. There is no login, logout or refresh tool, and the server never hands the token to the agent.
 
-Ask the agent to call `check_connection`. It answers with the account `id` and email, which confirms the headers reached the server.
+Ask the agent to call `check_connection`. It answers with the account `id` and email, which confirms the token reached the server.
 
 ## Prepare the shell before uploading files
 
-Uploading Assets does not go through MCP: `get_asset_upload_command` returns a command the **agent runs in its own shell**, and that command reads the credential from the environment. It is a channel separate from the configuration above — registering the server with a literal credential fixes the connection, but not the upload.
+Uploading Assets does not go through MCP: `get_asset_upload_command` returns a command the **agent runs in its own shell**, and that command reads the token from the environment. Registering the server with a literal token fixes the connection, but does not put the token in the shell.
 
-Set the variables in the shell where the agent runs commands:
+Set the variable in the shell where the agent runs commands. It can be the same token as in the configuration:
 
 ```sh
-export LPDATA_EMAIL="owner@example.com"
-export LPDATA_PASSWORD="<your-password>"
+export LPDATA_TOKEN="lpd_<your-token>"
 export LPDATA_URL="https://api.lpdata.io"
 ```
 
-`LPDATA_URL` is optional and falls back to `https://api.lpdata.io` when unset. Confirm the other two arrived by asking the agent to run:
+`LPDATA_URL` is optional and falls back to `https://api.lpdata.io` when unset. Confirm the token arrived by asking the agent to run:
 
 ```sh
-printenv LPDATA_EMAIL LPDATA_PASSWORD
+printenv LPDATA_TOKEN
 ```
 
 <Warning>
-With the variables empty, the command's `sign_in` returns `401`, `jq` turns the response into `null`, and the second `curl` goes out with `Authorization: Bearer null` and takes another `401`. None of those messages points at the environment, so check `printenv` before suspecting the password or the account.
+With `LPDATA_TOKEN` empty, the upload goes out without a token and gets a `401` saying `You need to sign in or sign up before continuing`. That message means an empty variable, not a revoked token. A wrong or revoked token gets a `401` saying `Invalid or revoked API token`.
 </Warning>
 
 ## Tools
@@ -132,17 +134,13 @@ The server is remote and cannot read your disk, so it does not transfer bytes. `
 ```sh
 FILE='/path/to/hero.webp'
 
-TOKEN=$(curl -s -X POST "${LPDATA_URL:-https://api.lpdata.io}/auth/sign_in" \
-  -H 'Content-Type: application/json' \
-  -d "{\"user\":{\"email\":\"$LPDATA_EMAIL\",\"password\":\"$LPDATA_PASSWORD\"}}" | jq -r .access_token)
-
 curl -s -X POST "${LPDATA_URL:-https://api.lpdata.io}/assets" \
-  -H "Authorization: Bearer $TOKEN" -F "asset[file]=@$FILE"
+  -H "Authorization: Bearer $LPDATA_TOKEN" -F "asset[file]=@$FILE"
 ```
 
-The shell is what expands `$LPDATA_EMAIL`, `$LPDATA_PASSWORD` and `$TOKEN`: the agent writes the command but never sees your password or the token. The command needs [`jq`](https://jqlang.github.io/jq/) installed and must be run as it is. If it answers `401`, go back to [preparing the shell](#prepare-the-shell-before-uploading-files): it is almost always an empty environment variable, not a wrong password.
+The shell is what expands `$LPDATA_TOKEN`: the agent writes the command but never sees the token. Run the command as it is. If it answers `401`, go back to [preparing the shell](#prepare-the-shell-before-uploading-files).
 
-The second `curl` prints the Asset `public_url`. Use that URL as the `value` of a `hosted_file` Editable Field.
+The response carries the Asset `public_url`. Use that URL as the `value` of a `hosted_file` Editable Field.
 
 ## A complete flow
 
@@ -160,7 +158,7 @@ The server passes the API errors through without reformulating them.
 
 | Situation | What the agent receives |
 | --- | --- |
-| Missing or invalid credential | `401 Unauthorized` telling it to check `X-LPData-Email` and `X-LPData-Password` |
+| Missing, invalid or revoked API token | `401 Unauthorized` telling it to send a valid API token in `Authorization: Bearer <token>` |
 | Document outside the contract | The list of validation messages, each with the field path |
 | Unknown `id` or `public_id`, or a resource owned by another account | `Landing page not found` or `Asset not found` |
 | Public read limit exceeded | `Too many requests`, with the wait time; see [Rate limits](/en/public-content#rate-limits) |

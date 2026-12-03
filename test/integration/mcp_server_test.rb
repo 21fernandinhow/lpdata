@@ -6,10 +6,11 @@ class McpServerTest < ActionDispatch::IntegrationTest
   PASSWORD = "password123".freeze
 
   setup do
-    # The public read limiter and the session cache share the store.
+    # The public read limiter keeps its counts in the cache.
     Rails.cache.clear
     @user = User.create!(email: "owner@example.com", password: PASSWORD)
-    mcp_connect(email: @user.email, password: PASSWORD)
+    @api_token, @token = @user.api_tokens.issue(name: "MCP")
+    mcp_connect(token: @token)
   end
 
   # --- Connection and discovery -------------------------------------------
@@ -48,51 +49,50 @@ class McpServerTest < ActionDispatch::IntegrationTest
 
   # --- Authentication ------------------------------------------------------
 
-  test "a request without credential headers is refused with 401" do
-    mcp_request("tools/list", nil, email: nil, password: nil)
+  test "a request without a token is refused with 401" do
+    mcp_request("tools/list", nil, token: nil)
 
     assert_response :unauthorized
-    assert_includes response.body, "X-LPData-Email"
-    assert_includes response.body, "X-LPData-Password"
+    assert_includes response.body, "Authorization: Bearer"
+    assert_includes response.body, "API token"
   end
 
-  test "a request with a wrong password is refused with 401" do
-    mcp_request("tools/list", nil, password: "wrong-password")
+  test "a request with an unknown token is refused with 401" do
+    mcp_request("tools/list", nil, token: "lpd_not-a-real-token")
 
     assert_response :unauthorized
-    assert_includes response.body, "X-LPData-Email"
+    assert_includes response.body, "invalid or was revoked"
   end
 
-  test "the email header is accepted in mixed case" do
-    mcp_connect(email: "Owner@Example.COM", password: PASSWORD)
+  test "a token revoked mid-session stops working on the next request" do
+    @api_token.destroy!
 
-    assert_equal @user.id, mcp_tool_json("check_connection").dig("user", "id")
+    mcp_request("tools/list")
+
+    assert_response :unauthorized
   end
 
-  test "the email header is accepted with surrounding whitespace" do
-    mcp_connect(email: "  owner@example.com ", password: PASSWORD)
+  test "the email and password headers no longer authenticate" do
+    mcp_request("tools/list", nil, token: nil, headers: {
+      "X-LPData-Email" => @user.email,
+      "X-LPData-Password" => PASSWORD
+    })
 
-    assert_equal @user.id, mcp_tool_json("check_connection").dig("user", "id")
+    assert_response :unauthorized
   end
 
-  test "the session caches the user so bcrypt runs once" do
-    verifications = counting_password_verifications do
-      mcp_connect(email: @user.email, password: PASSWORD)
-      3.times { mcp_tool_json("check_connection") }
+  test "an access token from sign-in does not authenticate the MCP server" do
+    mcp_request("tools/list", nil, token: Auth::TokenIssuer.access_token_for(@user))
+
+    assert_response :unauthorized
+  end
+
+  test "each tool call records the token's use" do
+    freeze_time do
+      mcp_tool_json("check_connection")
+
+      assert_equal Time.current, @api_token.reload.last_used_at
     end
-
-    assert_equal 1, verifications,
-      "a session pays bcrypt on the handshake and never again"
-  end
-
-  test "the session cache is keyed by the credential, not by the session alone" do
-    verifications = counting_password_verifications do
-      mcp_request("tools/list", nil, password: "wrong-password")
-    end
-
-    assert_response :unauthorized
-    assert_equal 1, verifications,
-      "a different password on an established session must be verified, not served from the cache"
   end
 
   # --- Landing pages -------------------------------------------------------
@@ -215,12 +215,13 @@ class McpServerTest < ActionDispatch::IntegrationTest
     assert other_page.reload.persisted?
   end
 
-  test "a second user connects with their own credentials and sees their own pages" do
+  test "a second user connects with their own token and sees their own pages" do
     other = User.create!(email: "other@example.com", password: PASSWORD)
     other.landing_pages.create!(name: "Theirs", current_data: {})
     @user.landing_pages.create!(name: "Mine", current_data: {})
 
-    mcp_connect(email: other.email, password: PASSWORD)
+    _, other_token = other.api_tokens.issue(name: "MCP")
+    mcp_connect(token: other_token)
 
     names = mcp_tool_json("list_landing_pages").fetch("landing_pages").map { |page| page["name"] }
     assert_equal [ "Theirs" ], names
@@ -283,12 +284,19 @@ class McpServerTest < ActionDispatch::IntegrationTest
     command = mcp_tool_text("get_asset_upload_command", { file_path: "/tmp/my hero.png" })
 
     assert_includes command, "/tmp/my hero.png"
-    assert_includes command, "$LPDATA_EMAIL"
-    assert_includes command, "$LPDATA_PASSWORD"
+    assert_includes command, "Authorization: Bearer $LPDATA_TOKEN"
     assert_includes command, "LPDATA_URL"
-    assert_includes command, "jq -r .access_token"
     assert_includes command, "asset[file]=@"
-    assert_not_includes command, PASSWORD
+    assert_not_includes command, @token
+  end
+
+  test "get_asset_upload_command no longer signs in with a password" do
+    command = mcp_tool_text("get_asset_upload_command", { file_path: "/tmp/hero.png" })
+
+    assert_not_includes command, "sign_in"
+    assert_not_includes command, "LPDATA_EMAIL"
+    assert_not_includes command, "LPDATA_PASSWORD"
+    assert_not_includes command, "jq"
   end
 
   # The first real session lost time to this: the upload command reads a channel
@@ -297,9 +305,8 @@ class McpServerTest < ActionDispatch::IntegrationTest
   test "get_asset_upload_command explains the empty environment failure" do
     description = mcp_tools.find { |tool| tool["name"] == "get_asset_upload_command" }.fetch("description")
 
-    assert_includes description, "printenv LPDATA_EMAIL LPDATA_PASSWORD"
-    assert_includes description, "Bearer null"
-    assert_includes description, "not a wrong password"
+    assert_includes description, "printenv LPDATA_TOKEN"
+    assert_includes description, "not a revoked token"
   end
 
   test "delete_asset removes an owned asset and refuses another user's" do
@@ -314,25 +321,5 @@ class McpServerTest < ActionDispatch::IntegrationTest
     assert result.fetch("isError")
     assert_includes result.dig("content", 0, "text"), "Asset not found"
     assert other_asset.reload.persisted?
-  end
-
-  private
-
-  def counting_password_verifications
-    count = 0
-    original = User.instance_method(:valid_password?)
-
-    User.define_method(:valid_password?) do |password|
-      count += 1
-      original.bind(self).call(password)
-    end
-
-    begin
-      yield
-    ensure
-      User.define_method(:valid_password?, original)
-    end
-
-    count
   end
 end

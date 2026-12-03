@@ -4,9 +4,9 @@ module McpTools
     title "Check the LPData connection"
     description <<~DESCRIPTION
       Returns the LPData account this session is authenticated as, as
-      `{ "user": { "id", "email" } }`. Call it first: it proves the credential
-      headers reach the server, and it carries the contract every Content
-      Document must follow.
+      `{ "user": { "id", "email" } }`. Call it first: it proves the API token
+      reaches the server, and it carries the contract every Content Document
+      must follow.
 
       #{ContentDocumentContract::FULL}
     DESCRIPTION

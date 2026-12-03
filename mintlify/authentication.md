@@ -7,6 +7,8 @@ description: Crie uma conta, autentique requisições e mantenha tokens válidos
 
 Criar e gerenciar Landing Pages e Assets exige uma conta. O login retorna um token de acesso e um token de atualização. Envie o token de acesso no header `Authorization` como `Bearer <token>`.
 
+Para máquinas, como o [servidor MCP](/mcp-server), scripts e o envio de arquivos por um agente, use um [token de API](#tokens-de-api): ele vai no mesmo header, não expira e você pode revogá-lo sem trocar a senha.
+
 Todos os endpoints partem de `https://api.lpdata.io`. Não grave tokens em código-fonte público nem os compartilhe.
 
 ## Onde chamar as rotas autenticadas
@@ -117,3 +119,102 @@ Content-Type: application/json
 ```
 
 Use a nova dupla de tokens após um refresh e descarte os tokens revogados após sair.
+
+## Tokens de API
+
+Um token de API é uma credencial de longa duração para máquinas: o [servidor MCP](/mcp-server), o comando de envio de arquivos do agente e os seus scripts. Ele começa com `lpd_`, vale em toda rota autenticada no lugar do token de acesso e dá o mesmo acesso que a sua conta. Ele não expira: deixa de funcionar quando você o revoga.
+
+Crie, liste e revogue tokens de API com o **token de acesso** do login. Um token de API não gerencia tokens de API: essas três rotas o recusam com `403 Forbidden`, para que um token vazado não consiga criar outros nem revogar os seus.
+
+### Criar um token de API
+
+`POST /auth/api_tokens` recebe um nome que ajuda você a reconhecer o token depois, como o programa ou a máquina que vai usá-lo:
+
+```http
+POST https://api.lpdata.io/auth/api_tokens
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "api_token": { "name": "Claude Code no notebook" }
+}
+```
+
+A resposta é `201 Created`, com o token em `token`:
+
+```json
+{
+  "api_token": {
+    "id": 7,
+    "name": "Claude Code no notebook",
+    "created_at": "2026-12-02T23:00:00.000Z",
+    "last_used_at": null,
+    "token": "lpd_<token>"
+  }
+}
+```
+
+<Warning>
+O `token` aparece **somente nesta resposta**. O LPData guarda apenas um resumo dele e não consegue mostrá-lo de novo. Copie o token agora e guarde-o num lugar seguro. Se você o perder, revogue-o e crie outro.
+</Warning>
+
+Um nome vazio retorna `422 Unprocessable Content`.
+
+Pelo terminal, você faz o login e cria o token assim (o comando precisa do [`jq`](https://jqlang.github.io/jq/)):
+
+```sh
+ACCESS_TOKEN=$(curl -s -X POST https://api.lpdata.io/auth/sign_in \
+  -H 'Content-Type: application/json' \
+  -d '{"user":{"email":"<seu-email>","password":"<sua-senha>"}}' | jq -r .access_token)
+
+curl -s -X POST https://api.lpdata.io/auth/api_tokens \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"api_token":{"name":"Claude Code no notebook"}}'
+```
+
+### Usar um token de API
+
+Envie o token de API no header `Authorization`, como o token de acesso:
+
+```http
+GET https://api.lpdata.io/auth/me
+Authorization: Bearer lpd_<token>
+```
+
+Um token de API desconhecido ou revogado retorna `401 Unauthorized`:
+
+```json
+{ "error": "Invalid or revoked API token" }
+```
+
+### Listar os tokens de API
+
+`GET /auth/api_tokens` lista os tokens da sua conta, sem o `token`. `last_used_at` mostra quando cada um foi usado pela última vez, ou `null` se ele nunca foi usado:
+
+```http
+GET https://api.lpdata.io/auth/api_tokens
+Authorization: Bearer <access_token>
+```
+
+```json
+{
+  "api_tokens": [
+    {
+      "id": 7,
+      "name": "Claude Code no notebook",
+      "created_at": "2026-12-02T23:00:00.000Z",
+      "last_used_at": "2026-12-03T14:12:09.000Z"
+    }
+  ]
+}
+```
+
+### Revogar um token de API
+
+`DELETE /auth/api_tokens/:id` apaga o token. Ele para de funcionar na hora, inclusive numa sessão MCP já aberta. A resposta é `204 No Content`. Um `id` inexistente ou de outra conta retorna `404 Not Found`.
+
+```http
+DELETE https://api.lpdata.io/auth/api_tokens/7
+Authorization: Bearer <access_token>
+```
