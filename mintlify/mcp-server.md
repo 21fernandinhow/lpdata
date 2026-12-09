@@ -15,7 +15,9 @@ Esta página é para quem **desenvolve** a landing page. As ferramentas são as 
 
 O servidor identifica você por um [token de API](/authentication#tokens-de-api), enviado no header `Authorization: Bearer <token>`. O token dá o mesmo acesso que a sua conta, não expira e pode ser revogado a qualquer momento sem trocar a sua senha.
 
-Crie o token com o token de acesso do login, como mostra [Criar um token de API](/authentication#criar-um-token-de-api). Dê a ele um nome que identifique onde ele vai ficar, como `Claude Code no notebook`. Copie o `token` da resposta: ele aparece uma única vez.
+O jeito mais simples é pelo [Dashboard](/dashboard#tokens-de-api): na aba **Tokens**, clique em **Novo token**. Dê a ele um nome que identifique onde ele vai ficar, como `Claude Code no notebook`, e copie o token: ele aparece uma única vez.
+
+Pela API, crie o token com o token de acesso do login, como mostra [Criar um token de API](/authentication#criar-um-token-de-api), e copie o `token` da resposta.
 
 ## Adicione o servidor ao seu cliente MCP
 

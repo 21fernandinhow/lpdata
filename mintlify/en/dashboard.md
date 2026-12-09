@@ -98,3 +98,15 @@ The JSON mode shows the whole Content Document as text, with syntax highlighting
 Before sending, the Dashboard checks that the text is valid JSON and points to the line and column of the error. The content rules are the API's, described in [Content Document](/en/landing-pages#content-document). An error from those rules appears with the field path, such as `$.hero.title`, and leads to the matching line.
 
 While the JSON is invalid, the Form is unavailable.
+
+## API tokens
+
+An API token connects an AI agent, such as Claude Code, or a script to your account. With it, the agent uses the [MCP server](/en/mcp-server) to edit your Landing Pages and upload files. The token gives the same access as your account and does not expire.
+
+On the home page, click the **Tokens** tab.
+
+- **Create:** click **Novo token** (New token), type a name that says where the token will be used, such as `Claude Code on the laptop`, and click **Criar** (Create). The token appears in a window, with a button to copy it. Copy it now: after you close the window, it does not appear again. If you lose the token, revoke it and create another.
+- **View:** the list shows the name of each token, when it was created, and when it was last used. A token that was never used shows **Nunca usado** (Never used). The list does not show the token itself.
+- **Revoke:** click the trash icon next to the token and confirm. The agents and scripts that use that token stop working at once. Revoke the tokens you no longer use.
+
+You cannot rename a token: to change the name, create another token and revoke the old one.

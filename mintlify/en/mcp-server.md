@@ -15,7 +15,9 @@ This page is for the **developer** building the landing page. The tools are the 
 
 The server identifies you by an [API token](/en/authentication#api-tokens), sent in the `Authorization: Bearer <token>` header. The token gives the same access as your account, does not expire, and can be revoked at any time without changing your password.
 
-Create the token with the access token from sign-in, as shown in [Create an API token](/en/authentication#create-an-api-token). Give it a name that says where it will live, such as `Claude Code on the laptop`. Copy the `token` from the response: it appears only once.
+The simplest way is the [Dashboard](/en/dashboard#api-tokens): on the **Tokens** tab, click **Novo token** (New token). Give it a name that says where it will live, such as `Claude Code on the laptop`, and copy the token: it appears only once.
+
+Through the API, create the token with the access token from sign-in, as shown in [Create an API token](/en/authentication#create-an-api-token), and copy the `token` from the response.
 
 ## Add the server to your MCP client
 

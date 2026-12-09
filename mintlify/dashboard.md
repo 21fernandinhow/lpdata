@@ -98,3 +98,15 @@ O modo JSON mostra o Documento de Conteúdo inteiro como texto, com destaque de 
 Antes de enviar, o Dashboard confere se o texto é um JSON válido e aponta a linha e a coluna do erro. As regras do conteúdo são as da API, descritas em [Documento de Conteúdo](/landing-pages#documento-de-conteúdo). Um erro dessas regras aparece com o caminho do campo, como `$.hero.title`, e leva à linha correspondente.
 
 Se o JSON estiver inválido, o Formulário fica indisponível até a correção.
+
+## Tokens de API
+
+Um token de API conecta um agente de IA, como o Claude Code, ou um script à sua conta. Com ele, o agente usa o [servidor MCP](/mcp-server) para editar as suas Landing Pages e enviar arquivos. O token dá o mesmo acesso que a sua conta e não expira.
+
+Na página inicial, clique na aba **Tokens**.
+
+- **Criar:** clique em **Novo token**, escreva um nome que diga onde o token vai ser usado, como `Claude Code no notebook`, e clique em **Criar**. O token aparece numa janela, com um botão para copiar. Copie agora: depois que você fechar a janela, ele não aparece de novo. Se você perder o token, revogue-o e crie outro.
+- **Ver:** a lista mostra o nome de cada token, quando ele foi criado e quando foi usado pela última vez. Um token que ainda não foi usado mostra **Nunca usado**. A lista não mostra o token em si.
+- **Revogar:** clique na lixeira ao lado do token e confirme. Os agentes e scripts que usam esse token param de funcionar na hora. Revogue os tokens que você não usa mais.
+
+Não dá para renomear um token: para trocar o nome, crie outro token e revogue o antigo.

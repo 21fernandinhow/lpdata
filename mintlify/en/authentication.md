@@ -126,6 +126,8 @@ An API token is a long-lived credential for machines: the [MCP server](/en/mcp-s
 
 Create, list and revoke API tokens with the **access token** from sign-in. An API token cannot manage API tokens: these three routes refuse it with `403 Forbidden`, so a leaked token cannot create others or revoke yours.
 
+Without coding, you do the same on the **Tokens** tab of the [Dashboard](/en/dashboard#api-tokens).
+
 ### Create an API token
 
 `POST /auth/api_tokens` takes a name that helps you recognize the token later, such as the program or machine that will use it:

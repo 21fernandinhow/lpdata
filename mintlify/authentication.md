@@ -126,6 +126,8 @@ Um token de API é uma credencial de longa duração para máquinas: o [servidor
 
 Crie, liste e revogue tokens de API com o **token de acesso** do login. Um token de API não gerencia tokens de API: essas três rotas o recusam com `403 Forbidden`, para que um token vazado não consiga criar outros nem revogar os seus.
 
+Sem programar, você faz o mesmo na aba **Tokens** do [Dashboard](/dashboard#tokens-de-api).
+
 ### Criar um token de API
 
 `POST /auth/api_tokens` recebe um nome que ajuda você a reconhecer o token depois, como o programa ou a máquina que vai usá-lo:
