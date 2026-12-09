@@ -91,7 +91,7 @@ With `LPDATA_TOKEN` empty, the upload goes out without a token and gets a `401` 
 | `get_landing_page` | Returns one of your Landing Pages, `current_data` included |
 | `update_landing_page` | Updates `name`, `current_data` or `allowed_hosts`; whatever you omit is left alone |
 | `delete_landing_page` | Removes a Landing Page |
-| `get_public_content` | Reads the Content Document by `public_id`, raw, as the Consuming Application receives it |
+| `get_public_content` | Reads the Content Document by `public_id`, raw, as the Consuming Application receives it. It does not have the public endpoint's [rate limit](/en/public-content#rate-limits), because the API token already identifies the caller |
 | `list_assets` | Lists the account Assets with their `public_url` |
 | `get_asset_upload_command` | Builds the shell command that uploads a file |
 | `delete_asset` | Removes an Asset |
@@ -163,4 +163,3 @@ The server passes the API errors through without reformulating them.
 | Missing, invalid or revoked API token | `401 Unauthorized` telling it to send a valid API token in `Authorization: Bearer <token>` |
 | Document outside the contract | The list of validation messages, each with the field path |
 | Unknown `id` or `public_id`, or a resource owned by another account | `Landing page not found` or `Asset not found` |
-| Public read limit exceeded | `Too many requests`, with the wait time; see [Rate limits](/en/public-content#rate-limits) |

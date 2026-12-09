@@ -1,5 +1,8 @@
 module Auth
   class SessionsController < ApplicationController
+    throttle to: 10, within: 1.minute, only: :create, name: "ip"
+    throttle to: 5, within: 1.minute, only: :create, name: "email", by: -> { normalized_email }
+
     def create
       user = User.find_for_authentication(email: session_params[:email])
 
@@ -29,6 +32,12 @@ module Auth
 
     def session_params
       params.require(:user).permit(:email, :password)
+    end
+
+    # The same normalization Devise applies on sign in, so every spelling of an
+    # address counts against one budget.
+    def normalized_email
+      params.dig(:user, :email).to_s.strip.downcase
     end
   end
 end

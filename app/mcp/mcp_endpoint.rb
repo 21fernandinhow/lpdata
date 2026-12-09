@@ -22,7 +22,7 @@ class McpEndpoint
 
     request = ActionDispatch::Request.new(env)
 
-    Current.set(user: user, base_url: request.base_url, ip_address: request.remote_ip) do
+    Current.set(user: user, base_url: request.base_url) do
       @transport.call(env)
     end
   end

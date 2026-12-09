@@ -64,4 +64,4 @@ The endpoint speaks the MCP Streamable HTTP transport and is meant for an MCP cl
 | `403 Forbidden` | API token sent to an API token route, which requires the access token |
 | `404 Not Found` | Unknown identifier or resource not owned by the authenticated user |
 | `422 Unprocessable Content` | Invalid sign-up, Landing Page, or Asset data; the body contains `errors` with the messages |
-| `429 Too Many Requests` | Public-read rate limit exceeded (30 or 1,000 requests per minute per IP, see [Rate limits](/en/public-content#rate-limits)); check the `Retry-After` header |
+| `429 Too Many Requests` | Rate limit exceeded on public reads (see [Rate limits](/en/public-content#rate-limits)) or on sign-up, sign-in and refresh (see [Rate limits](/en/authentication#rate-limits)); check the `Retry-After` header |

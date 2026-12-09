@@ -246,18 +246,15 @@ class McpServerTest < ActionDispatch::IntegrationTest
     assert_includes result.dig("content", 0, "text"), "Landing page not found"
   end
 
-  test "get_public_content is throttled like the public endpoint" do
+  # Every MCP call carries an API token that identifies the account and can be
+  # revoked, so the per-IP limit of anonymous public reads does not apply (#17).
+  test "get_public_content is not rate limited" do
     landing_page = @user.landing_pages.create!(name: "First", current_data: {})
     arguments = { public_id: landing_page.public_id }
 
-    PublicRateLimiter::DEFAULT_LIMIT.times do
+    31.times do
       assert_not mcp_call_tool("get_public_content", arguments).fetch("isError")
     end
-
-    result = mcp_call_tool("get_public_content", arguments)
-    assert result.fetch("isError")
-    assert_includes result.dig("content", 0, "text"), "Too many requests"
-    assert_includes result.dig("content", 0, "text"), "Retry-After"
   end
 
   # --- Assets --------------------------------------------------------------

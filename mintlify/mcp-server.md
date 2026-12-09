@@ -91,7 +91,7 @@ Com `LPDATA_TOKEN` vazio, o envio sai sem token e recebe `401` com `You need to 
 | `get_landing_page` | Devolve uma Landing Page própria, com o `current_data` |
 | `update_landing_page` | Atualiza `name`, `current_data` ou `allowed_hosts`; o que você omite fica como está |
 | `delete_landing_page` | Remove uma Landing Page |
-| `get_public_content` | Lê o Documento de Conteúdo por `public_id`, cru, como a Aplicação Consumidora recebe |
+| `get_public_content` | Lê o Documento de Conteúdo por `public_id`, cru, como a Aplicação Consumidora recebe. Não tem o [limite de leituras](/public-content#limite-de-leituras) do endpoint público, porque o token de API já identifica quem chama |
 | `list_assets` | Lista os Assets da conta com `public_url` |
 | `get_asset_upload_command` | Monta o comando de shell que envia um arquivo |
 | `delete_asset` | Remove um Asset |
@@ -163,4 +163,3 @@ O servidor repassa os erros da API sem reformular.
 | Token de API ausente, inválido ou revogado | `401 Unauthorized` dizendo para enviar um token de API válido em `Authorization: Bearer <token>` |
 | Documento fora do contrato | A lista de mensagens de validação, cada uma com o caminho do campo |
 | `id` ou `public_id` inexistente, ou recurso de outra conta | `Landing page not found` ou `Asset not found` |
-| Limite da leitura pública excedido | `Too many requests`, com o tempo de espera; veja [Limite de leituras](/public-content#limite-de-leituras) |

@@ -8,11 +8,9 @@ module McpTools
       Application receives from `GET /landing_pages/<public_id>`. Use it to
       confirm what readers actually see.
 
-      The read is public and not scoped to the authenticated account, and it
-      carries the same limit as the public endpoint:
-      #{PublicRateLimiter::DEFAULT_LIMIT} requests per minute per IP for a
-      caller whose origin is not in the landing page `allowed_hosts`, which is
-      the case for this server.
+      The read is public and not scoped to the authenticated account. Unlike
+      the public endpoint, it has no rate limit: the API token already
+      identifies the caller.
 
       #{ContentDocumentContract::POINTER}
     DESCRIPTION
@@ -31,16 +29,7 @@ module McpTools
       landing_page = LandingPage.find_by(public_id: public_id)
       return not_found_response("Landing page") unless landing_page
 
-      unless throttler.allowed?(ip: Current.ip_address, limit: PublicRateLimiter::DEFAULT_LIMIT)
-        return error_response("Too many requests. Retry-After: #{PublicRateLimiter::WINDOW.to_i} seconds.")
-      end
-
       text_response(JSON.pretty_generate(landing_page.current_data))
     end
-
-    def self.throttler
-      PublicRateLimiter.new
-    end
-    private_class_method :throttler
   end
 end

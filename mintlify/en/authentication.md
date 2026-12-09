@@ -120,6 +120,25 @@ Content-Type: application/json
 
 Use the new token pair after a refresh and discard revoked tokens after signing out.
 
+## Rate limits
+
+The sign-up, sign-in and refresh routes limit attempts:
+
+| Route | Counted by | Limit |
+| --- | --- | --- |
+| `POST /auth/sign_in` | IP | 10 per minute |
+| `POST /auth/sign_in` | Email, ignoring case and surrounding spaces | 5 per minute |
+| `POST /auth/sign_up` | IP | 5 per hour |
+| `POST /auth/refresh` | IP | 30 per minute |
+
+Every attempt counts, successful ones included. When a limit is exceeded, the API returns `429 Too Many Requests` with the `Retry-After` header, in seconds: `60` for the per-minute limits and `3600` for sign-up.
+
+```json
+{ "error": "Too many requests" }
+```
+
+Wait for the `Retry-After` time before trying again. To stay under the refresh limit, renew the access token when it expires, not on every request.
+
 ## API tokens
 
 An API token is a long-lived credential for machines: the [MCP server](/en/mcp-server), the agent's file upload command and your scripts. It starts with `lpd_`, works on every authenticated route in place of the access token, and gives the same access as your account. It does not expire: it stops working when you revoke it.

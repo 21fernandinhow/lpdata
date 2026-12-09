@@ -1,5 +1,7 @@
 module Auth
   class TokensController < ApplicationController
+    throttle to: 30, within: 1.minute, only: :refresh
+
     def refresh
       result = RefreshToken.rotate(params.require(:refresh_token))
 

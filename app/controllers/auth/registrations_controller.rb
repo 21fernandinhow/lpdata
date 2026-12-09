@@ -1,5 +1,7 @@
 module Auth
   class RegistrationsController < ApplicationController
+    throttle to: 5, within: 1.hour, only: :create
+
     def create
       user = User.new(user_params)
 

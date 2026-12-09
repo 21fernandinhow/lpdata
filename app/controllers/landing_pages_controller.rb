@@ -1,6 +1,11 @@
 class LandingPagesController < ApplicationController
   before_action :authenticate_user!, only: %i[create index manage_show update destroy]
-  before_action :throttle_public_read, only: :show
+  before_action :set_public_landing_page, only: :show
+  # Public reads per IP each minute. A browser on one of the landing page
+  # allowed_hosts gets the budget of real traffic; every other caller, the
+  # default.
+  throttle to: 30, within: 1.minute, only: :show, name: "default", unless: :configured_origin?
+  throttle to: 1_000, within: 1.minute, only: :show, name: "allowed-origin", if: :configured_origin?
 
   def create
     landing_page = current_user.landing_pages.new(landing_page_attributes)
@@ -51,14 +56,8 @@ class LandingPagesController < ApplicationController
     LandingPageAttributeFilter.call(landing_page_params, allow_partial: allow_partial)
   end
 
-  def throttle_public_read
+  def set_public_landing_page
     @landing_page = LandingPage.find_by!(public_id: params[:public_id])
-    limit = configured_origin? ? PublicRateLimiter::ALLOWED_ORIGIN_LIMIT : PublicRateLimiter::DEFAULT_LIMIT
-
-    return if PublicRateLimiter.new.allowed?(ip: request.remote_ip, limit: limit)
-
-    response.set_header("Retry-After", "60")
-    render json: { error: "Too many requests" }, status: :too_many_requests
   end
 
   def configured_origin?

@@ -120,6 +120,25 @@ Content-Type: application/json
 
 Use a nova dupla de tokens após um refresh e descarte os tokens revogados após sair.
 
+## Limite de tentativas
+
+As rotas de cadastro, login e refresh limitam as tentativas:
+
+| Rota | Contado por | Limite |
+| --- | --- | --- |
+| `POST /auth/sign_in` | IP | 10 por minuto |
+| `POST /auth/sign_in` | Email, sem diferenciar maiúsculas nem espaços nas pontas | 5 por minuto |
+| `POST /auth/sign_up` | IP | 5 por hora |
+| `POST /auth/refresh` | IP | 30 por minuto |
+
+Toda tentativa conta, inclusive as que dão certo. Ao exceder o limite, a API retorna `429 Too Many Requests` com o header `Retry-After`, em segundos: `60` nos limites por minuto e `3600` no cadastro.
+
+```json
+{ "error": "Too many requests" }
+```
+
+Espere o tempo do `Retry-After` antes de tentar de novo. Para não esbarrar no limite do refresh, renove o token de acesso quando ele expirar, não a cada requisição.
+
 ## Tokens de API
 
 Um token de API é uma credencial de longa duração para máquinas: o [servidor MCP](/mcp-server), o comando de envio de arquivos do agente e os seus scripts. Ele começa com `lpd_`, vale em toda rota autenticada no lugar do token de acesso e dá o mesmo acesso que a sua conta. Ele não expira: deixa de funcionar quando você o revoga.

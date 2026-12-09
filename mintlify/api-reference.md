@@ -64,4 +64,4 @@ O endpoint fala o transporte Streamable HTTP do MCP e é feito para um cliente M
 | `403 Forbidden` | Token de API enviado a uma rota de tokens de API, que exige o token de acesso |
 | `404 Not Found` | Identificador inexistente ou recurso que não pertence ao usuário autenticado |
 | `422 Unprocessable Content` | Dados de cadastro, Landing Page ou Asset inválidos; o corpo traz `errors` com as mensagens |
-| `429 Too Many Requests` | Limite da leitura pública excedido (30 ou 1.000 requisições por minuto por IP, veja [Limite de leituras](/public-content#limite-de-leituras)); consulte o header `Retry-After` |
+| `429 Too Many Requests` | Limite excedido na leitura pública (veja [Limite de leituras](/public-content#limite-de-leituras)) ou no cadastro, login e refresh (veja [Limite de tentativas](/authentication#limite-de-tentativas)); consulte o header `Retry-After` |

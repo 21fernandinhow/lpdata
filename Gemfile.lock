@@ -311,6 +311,10 @@ GEM
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
     simpleidn (0.3.0)
+    solid_cache (1.0.10)
+      activejob (>= 7.2)
+      activerecord (>= 7.2)
+      railties (>= 7.2)
     thor (1.5.0)
     thruster (0.1.26)
     thruster (0.1.26-aarch64-linux)
@@ -366,6 +370,7 @@ DEPENDENCIES
   rack-cors (~> 3.0)
   rails (~> 8.1)
   rubocop-rails-omakase
+  solid_cache (~> 1.0)
   thruster
   tzinfo-data
 
