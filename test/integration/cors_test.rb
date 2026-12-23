@@ -6,6 +6,8 @@ class CorsTest < ActionDispatch::IntegrationTest
   test "configured origin can preflight authenticated routes" do
     {
       "/auth/sign_in" => "POST",
+      "/auth/password" => "PUT",
+      "/auth" => "PUT",
       "/manage/landing_pages/1" => "PATCH",
       "/assets/1" => "DELETE"
     }.each do |path, method|
