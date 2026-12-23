@@ -44,6 +44,8 @@ Uma conta criada retorna `201 Created` e os tokens:
 }
 ```
 
+O cadastro manda um e-mail com o link de confirmação. A conta funciona normalmente por 7 dias sem a confirmação; depois disso, o login, o refresh e os tokens de API são recusados até o e-mail ser confirmado. Veja [Confirmar o e-mail](#confirmar-o-e-mail).
+
 ## Entrar
 
 `POST /auth/sign_in` usa `user.email` e `user.password`:
@@ -64,6 +66,12 @@ Credenciais inválidas retornam `401 Unauthorized`:
 
 ```json
 { "errors": ["Invalid email or password"] }
+```
+
+Uma conta sem confirmação há mais de 7 dias também retorna `401 Unauthorized`:
+
+```json
+{ "errors": ["You have to confirm your email address before continuing."] }
 ```
 
 ## Consultar a conta autenticada
@@ -102,7 +110,7 @@ Content-Type: application/json
 }
 ```
 
-Um token inválido ou expirado retorna `401 Unauthorized` com `Invalid or expired refresh token`.
+Um token inválido ou expirado retorna `401 Unauthorized` com `Invalid or expired refresh token`. Uma conta sem confirmação há mais de 7 dias retorna `401 Unauthorized` com `You have to confirm your email address before continuing.`.
 
 ## Sair
 
@@ -120,9 +128,103 @@ Content-Type: application/json
 
 Use a nova dupla de tokens após um refresh e descarte os tokens revogados após sair.
 
+## Confirmar o e-mail
+
+O link do e-mail de confirmação abre o dashboard em `https://dashboard.lpdata.io/confirm-email?confirmation_token=<token>`, e o dashboard confirma pela API. Para confirmar por conta própria, envie o token para `GET /auth/confirmation`:
+
+```http
+GET https://api.lpdata.io/auth/confirmation?confirmation_token=<token>
+Accept: application/json
+```
+
+A confirmação retorna `200 OK` com o usuário:
+
+```json
+{ "id": 42, "email": "owner@example.com", "created_at": "2026-12-23T20:00:00.000Z", "updated_at": "2026-12-23T20:05:00.000Z" }
+```
+
+Um token desconhecido, ou de um e-mail já confirmado, retorna `422 Unprocessable Content` com os erros por campo, sem `errors` em volta. Por exemplo:
+
+```json
+{ "confirmation_token": ["is invalid"] }
+```
+
+Para receber o link de novo, envie o e-mail para `POST /auth/confirmation`:
+
+```http
+POST https://api.lpdata.io/auth/confirmation
+Content-Type: application/json
+
+{
+  "user": { "email": "owner@example.com" }
+}
+```
+
+A resposta é sempre `201 Created` com `{}`, tenha o e-mail uma conta ou não. O e-mail só é enviado a uma conta que ainda falta confirmar.
+
+## Redefinir a senha
+
+Quem esqueceu a senha pede um link em `POST /auth/password`:
+
+```http
+POST https://api.lpdata.io/auth/password
+Content-Type: application/json
+
+{
+  "user": { "email": "owner@example.com" }
+}
+```
+
+A resposta é sempre `201 Created` com `{}`, tenha o e-mail uma conta ou não. O link do e-mail abre o dashboard em `https://dashboard.lpdata.io/reset-password?reset_password_token=<token>`. Ele vale por 6 horas e só pode ser usado uma vez.
+
+Com o token, `PUT /auth/password` define a senha nova:
+
+```http
+PUT https://api.lpdata.io/auth/password
+Content-Type: application/json
+
+{
+  "user": {
+    "reset_password_token": "<token>",
+    "password": "<nova-senha>",
+    "password_confirmation": "<nova-senha>"
+  }
+}
+```
+
+A redefinição retorna `204 No Content`, não faz login e encerra as sessões abertas: os tokens de atualização são revogados, e os tokens de acesso já emitidos valem até expirar, por no máximo 2 horas. Os tokens de API continuam valendo. A conta recebe um e-mail avisando da troca. Um token inválido, vencido ou já usado retorna `422 Unprocessable Content`, com os erros por campo:
+
+```json
+{ "errors": { "reset_password_token": ["is invalid"] } }
+```
+
+## Trocar o e-mail ou a senha
+
+`PUT /auth` troca o e-mail, a senha ou os dois, com a senha atual em `current_password`. A rota aceita só o token de acesso do login; um token de API recebe `401 Unauthorized`.
+
+```http
+PUT https://api.lpdata.io/auth
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "user": {
+    "email": "novo@example.com",
+    "password": "<nova-senha>",
+    "password_confirmation": "<nova-senha>",
+    "current_password": "<senha-atual>"
+  }
+}
+```
+
+Envie só os campos que mudam, sempre com `current_password`. A troca retorna `204 No Content`. Uma senha atual errada ou dados inválidos retornam `422 Unprocessable Content`, com os erros por campo em `errors`.
+
+- **E-mail novo:** só vale depois de confirmado. O LPData manda o link de confirmação para o e-mail novo e um aviso para o atual. Até a confirmação, a conta continua com o e-mail atual.
+- **Senha nova:** encerra as sessões abertas, como na [redefinição](#redefinir-a-senha), inclusive a que fez a troca. A conta recebe um e-mail avisando da troca.
+
 ## Limite de tentativas
 
-As rotas de cadastro, login e refresh limitam as tentativas:
+As rotas de cadastro, login e refresh, e as que mandam e-mail, limitam as tentativas:
 
 | Rota | Contado por | Limite |
 | --- | --- | --- |
@@ -130,6 +232,10 @@ As rotas de cadastro, login e refresh limitam as tentativas:
 | `POST /auth/sign_in` | Email, sem diferenciar maiúsculas nem espaços nas pontas | 5 por minuto |
 | `POST /auth/sign_up` | IP | 5 por hora |
 | `POST /auth/refresh` | IP | 30 por minuto |
+| `POST /auth/confirmation` | IP | 10 por minuto |
+| `POST /auth/confirmation` | Email, sem diferenciar maiúsculas nem espaços nas pontas | 5 por minuto |
+| `POST /auth/password` | IP | 10 por minuto |
+| `POST /auth/password` | Email, sem diferenciar maiúsculas nem espaços nas pontas | 5 por minuto |
 
 Toda tentativa conta, inclusive as que dão certo. Ao exceder o limite, a API retorna `429 Too Many Requests` com o header `Retry-After`, em segundos: `60` nos limites por minuto e `3600` no cadastro.
 
@@ -208,6 +314,8 @@ Um token de API desconhecido ou revogado retorna `401 Unauthorized`:
 ```json
 { "error": "Invalid or revoked API token" }
 ```
+
+O token de API de uma conta sem confirmação há mais de 7 dias também retorna `401 Unauthorized`, com `You have to confirm your email address before continuing.` em `error`.
 
 ### Listar os tokens de API
 

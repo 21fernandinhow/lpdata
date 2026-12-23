@@ -1,0 +1,11 @@
+<% link = "#{Rails.configuration.x.dashboard_url}/confirm-email?confirmation_token=#{@token}" %>
+<% if @resource.pending_reconfirmation? %>
+  <p>Recebemos um pedido para trocar o e-mail da sua conta no LPData para <%= @email %>.</p>
+  <p>Confirme o novo e-mail para concluir a troca. Até lá, a conta continua com o e-mail atual.</p>
+<% else %>
+  <p>Boas-vindas ao LPData!</p>
+  <p>Confirme o seu e-mail. Sem a confirmação, o acesso à conta é bloqueado 7 dias depois do cadastro.</p>
+<% end %>
+<p><a href="<%= link %>" style="display:inline-block;padding:12px 24px;background:#111827;color:#ffffff;font-weight:bold;text-decoration:none;border-radius:6px">Confirmar e-mail</a></p>
+<p>Se o botão não funcionar, copie este endereço no navegador: <%= link %></p>
+<p>Se você não pediu, ignore este e-mail.</p>

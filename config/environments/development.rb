@@ -31,8 +31,15 @@ Rails.application.configure do
   # Default to local storage unless a provider like Backblaze B2 is explicitly configured.
   config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "local").to_sym
 
+  # Development sends real e-mail through Resend, like production. Send only to
+  # your own addresses or to delivered@resend.dev.
+  config.action_mailer.delivery_method = :resend
+
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
+
+  # The dashboard's Vite dev server, which the links in e-mails open.
+  config.x.dashboard_url = ENV.fetch("LPDATA_DASHBOARD_URL", "http://localhost:5173")
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false

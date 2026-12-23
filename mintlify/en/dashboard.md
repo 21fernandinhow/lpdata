@@ -110,3 +110,18 @@ On the home page, click the **Tokens** tab.
 - **Revoke:** click the trash icon next to the token and confirm. The agents and scripts that use that token stop working at once. Revoke the tokens you no longer use.
 
 You cannot rename a token: to change the name, create another token and revoke the old one.
+
+## Account
+
+Click the user icon in the top right corner, next to the theme selector. The **Conta** (Account) page shows the account's e-mail and has two forms. Both ask for your current password.
+
+- **Trocar e-mail** (change e-mail): type the new e-mail. LPData sends a confirmation link to it and a notice to the current e-mail. The e-mail changes only after you click the link.
+- **Trocar senha** (change password): type the new password twice. The change ends the open sessions, the Dashboard's included, and you sign in again with the new password. API tokens keep working.
+
+### Confirm the e-mail
+
+After creating the account, click the link LPData sends to your e-mail. Without confirmation, access to the account is blocked 7 days after sign-up. If the link did not arrive, or you cannot sign in for lack of confirmation, use **Reenviar link de confirmação** (resend confirmation link) on the sign-in page.
+
+### Forgot password
+
+On the sign-in page, click **Esqueci minha senha** (forgot my password) and enter your e-mail. The link in the e-mail is valid for 6 hours and works only once. When you open the link, type the new password twice and sign in with it.

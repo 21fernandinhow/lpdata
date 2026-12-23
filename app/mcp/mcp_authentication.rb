@@ -8,22 +8,32 @@ class McpAuthentication
     "Unauthorized: send an LPData API token in the Authorization header, as `Authorization: Bearer <token>`.".freeze
   INVALID_TOKEN_MESSAGE =
     "Unauthorized: the API token in the Authorization header is invalid or was revoked.".freeze
+  UNCONFIRMED_MESSAGE =
+    "Unauthorized: confirm the e-mail of this LPData account to keep using it. The confirmation link was sent when the account was created.".freeze
 
   def initialize(env)
     @authorization = env["HTTP_AUTHORIZATION"].to_s
   end
 
+  # Nil also for the owner of a valid token whom Devise keeps out, such as a
+  # user unconfirmed past the seven days (#68), as the REST API does.
   def user
-    return @user if defined?(@user)
-
-    @user = token && ApiToken.authenticate(token)
+    owner&.active_for_authentication? ? owner : nil
   end
 
   def error_message
-    @authorization.start_with?("Bearer ") ? INVALID_TOKEN_MESSAGE : MISSING_TOKEN_MESSAGE
+    return MISSING_TOKEN_MESSAGE unless @authorization.start_with?("Bearer ")
+
+    owner ? UNCONFIRMED_MESSAGE : INVALID_TOKEN_MESSAGE
   end
 
   private
+
+  def owner
+    return @owner if defined?(@owner)
+
+    @owner = token && ApiToken.authenticate(token)
+  end
 
   def token
     ApiToken.from_authorization(@authorization)

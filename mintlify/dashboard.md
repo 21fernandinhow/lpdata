@@ -110,3 +110,18 @@ Na página inicial, clique na aba **Tokens**.
 - **Revogar:** clique na lixeira ao lado do token e confirme. Os agentes e scripts que usam esse token param de funcionar na hora. Revogue os tokens que você não usa mais.
 
 Não dá para renomear um token: para trocar o nome, crie outro token e revogue o antigo.
+
+## Conta
+
+Clique no ícone de usuário, no canto superior direito, ao lado do seletor de tema. A página **Conta** mostra o e-mail da conta e tem dois formulários. Os dois pedem a sua senha atual.
+
+- **Trocar e-mail:** escreva o e-mail novo. O LPData manda um link de confirmação para ele e um aviso para o e-mail atual. O e-mail só muda depois que você clicar no link.
+- **Trocar senha:** escreva a senha nova duas vezes. A troca encerra as sessões abertas, inclusive a do Dashboard, e você entra de novo com a senha nova. Os tokens de API continuam funcionando.
+
+### Confirmar o e-mail
+
+Depois de criar a conta, clique no link que o LPData manda para o seu e-mail. Sem a confirmação, o acesso à conta é bloqueado 7 dias depois do cadastro. Se o link não chegou, ou se você não consegue entrar por falta de confirmação, use **Reenviar link de confirmação** no login.
+
+### Esqueci minha senha
+
+No login, clique em **Esqueci minha senha** e informe o seu e-mail. O link que chega no e-mail vale por 6 horas e só pode ser usado uma vez. Ao abrir o link, escreva a senha nova duas vezes e entre com ela.

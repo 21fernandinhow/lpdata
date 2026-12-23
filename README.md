@@ -37,7 +37,18 @@ RAILS_ENV=production
 SECRET_KEY_BASE=<uma chave aleatoria longa>
 DEVISE_JWT_SECRET_KEY=<outra chave aleatoria longa>
 LPDATA_CORS_ORIGINS=https://dashboard.lpdata.io
+RESEND_API_KEY=<chave de API do Resend>
 ```
+
+A API envia e-mail pelo Resend, de `nao-responda@lpdata.io`: confirmacao de
+e-mail, redefinicao de senha e avisos de troca. O dominio `lpdata.io` precisa
+estar verificado no Resend. Sem `RESEND_API_KEY`, cada envio falha com erro.
+Em desenvolvimento o envio tambem e real: mande so para os seus e-mails ou para
+`delivered@resend.dev`. Os testes nunca enviam.
+
+Os links dos e-mails abrem o dashboard, em `https://dashboard.lpdata.io` por
+padrao. `LPDATA_DASHBOARD_URL` troca esse endereco; em desenvolvimento o padrao
+e `http://localhost:5173`.
 
 `LPDATA_CORS_ORIGINS` lista, separadas por virgula, as origens que podem
 chamar as rotas autenticadas pelo navegador. Em producao, somente o dashboard.

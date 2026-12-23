@@ -11,7 +11,7 @@ The API base URL is `https://api.lpdata.io`; the endpoints below are relative to
 
 ## Authentication
 
-Endpoints marked as authenticated require `Authorization: Bearer <token>`, with the access token from sign-in or an [API token](/en/authentication#api-tokens). The API token routes accept only the access token. Sign-up and sign-in do not require a token. `POST /auth/refresh` accepts the refresh token in the body. `DELETE /auth/sign_out` requires the refresh token in the body; the access token in the header is optional but recommended.
+Endpoints marked as authenticated require `Authorization: Bearer <token>`, with the access token from sign-in or an [API token](/en/authentication#api-tokens). The API token routes accept only the access token. Sign-in, sign-up, e-mail confirmation and password reset do not require a token. `PUT /auth` accepts only the access token. `POST /auth/refresh` accepts the refresh token in the body. `DELETE /auth/sign_out` requires the refresh token in the body; the access token in the header is optional but recommended.
 
 | Method | Endpoint | Access | Success |
 | --- | --- | --- | --- |
@@ -20,6 +20,11 @@ Endpoints marked as authenticated require `Authorization: Bearer <token>`, with 
 | `POST` | `/auth/refresh` | Refresh token in JSON | `200 OK`; user and new token pair |
 | `GET` | `/auth/me` | Bearer | `200 OK`; authenticated user |
 | `DELETE` | `/auth/sign_out` | Refresh token in JSON; optional Bearer | `204 No Content` |
+| `GET` | `/auth/confirmation` | Confirmation token in the query | `200 OK`; confirmed user |
+| `POST` | `/auth/confirmation` | Public | `201 Created`; sends the confirmation link again |
+| `POST` | `/auth/password` | Public | `201 Created`; sends the password reset link |
+| `PUT` | `/auth/password` | Reset token in JSON | `204 No Content`; password reset |
+| `PUT` | `/auth` | Bearer with access token and current password in JSON | `204 No Content`; e-mail or password changed |
 | `POST` | `/auth/api_tokens` | Bearer with access token | `201 Created`; API token, with the `token` shown only in this response |
 | `GET` | `/auth/api_tokens` | Bearer with access token | `200 OK`; the account's API tokens, without the `token` |
 | `DELETE` | `/auth/api_tokens/:id` | Bearer with access token | `204 No Content` |
@@ -60,8 +65,8 @@ The endpoint speaks the MCP Streamable HTTP transport and is meant for an MCP cl
 
 | Code | When it occurs |
 | --- | --- |
-| `401 Unauthorized` | Missing, invalid or revoked token, or incorrect sign-in credentials |
+| `401 Unauthorized` | Missing, invalid or revoked token, incorrect sign-in credentials, or an account left unconfirmed for more than 7 days |
 | `403 Forbidden` | API token sent to an API token route, which requires the access token |
 | `404 Not Found` | Unknown identifier or resource not owned by the authenticated user |
-| `422 Unprocessable Content` | Invalid sign-up, Landing Page, or Asset data; the body contains `errors` with the messages |
-| `429 Too Many Requests` | Rate limit exceeded on public reads (see [Rate limits](/en/public-content#rate-limits)) or on sign-up, sign-in and refresh (see [Rate limits](/en/authentication#rate-limits)); check the `Retry-After` header |
+| `422 Unprocessable Content` | Invalid sign-up, Landing Page, or Asset data; the body contains `errors` with the messages. On the confirmation, password and account change routes, errors come by field (see [Authentication](/en/authentication#confirm-the-e-mail)) |
+| `429 Too Many Requests` | Rate limit exceeded on public reads (see [Rate limits](/en/public-content#rate-limits)) or on sign-up, sign-in, refresh, resending the confirmation and asking for a password reset (see [Rate limits](/en/authentication#rate-limits)); check the `Retry-After` header |

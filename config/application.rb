@@ -43,5 +43,8 @@ module Lpdata
     # (lpdata-dashboard#2), add `config.middleware.use ActionDispatch::Cookies`
     # here, declared rather than inherited.
     config.api_only = true
+
+    # The dashboard pages the links in e-mails open (#68).
+    config.x.dashboard_url = ENV.fetch("LPDATA_DASHBOARD_URL", "https://dashboard.lpdata.io")
   end
 end

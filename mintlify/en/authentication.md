@@ -44,6 +44,8 @@ A successful signup returns `201 Created` and the tokens:
 }
 ```
 
+Sign-up sends an e-mail with a confirmation link. The account works normally for 7 days without confirmation; after that, sign-in, refresh and API tokens are refused until the e-mail is confirmed. See [Confirm the e-mail](#confirm-the-e-mail).
+
 ## Sign in
 
 `POST /auth/sign_in` uses `user.email` and `user.password`:
@@ -64,6 +66,12 @@ Invalid credentials return `401 Unauthorized`:
 
 ```json
 { "errors": ["Invalid email or password"] }
+```
+
+An account left unconfirmed for more than 7 days also returns `401 Unauthorized`:
+
+```json
+{ "errors": ["You have to confirm your email address before continuing."] }
 ```
 
 ## Get the authenticated account
@@ -102,7 +110,7 @@ Content-Type: application/json
 }
 ```
 
-An invalid or expired token returns `401 Unauthorized` with `Invalid or expired refresh token`.
+An invalid or expired token returns `401 Unauthorized` with `Invalid or expired refresh token`. An account left unconfirmed for more than 7 days returns `401 Unauthorized` with `You have to confirm your email address before continuing.`.
 
 ## Sign out
 
@@ -120,9 +128,103 @@ Content-Type: application/json
 
 Use the new token pair after a refresh and discard revoked tokens after signing out.
 
+## Confirm the e-mail
+
+The link in the confirmation e-mail opens the dashboard at `https://dashboard.lpdata.io/confirm-email?confirmation_token=<token>`, and the dashboard confirms through the API. To confirm on your own, send the token to `GET /auth/confirmation`:
+
+```http
+GET https://api.lpdata.io/auth/confirmation?confirmation_token=<token>
+Accept: application/json
+```
+
+Confirmation returns `200 OK` with the user:
+
+```json
+{ "id": 42, "email": "owner@example.com", "created_at": "2026-12-23T20:00:00.000Z", "updated_at": "2026-12-23T20:05:00.000Z" }
+```
+
+An unknown token, or one for an e-mail already confirmed, returns `422 Unprocessable Content` with the errors by field, not wrapped in `errors`. For example:
+
+```json
+{ "confirmation_token": ["is invalid"] }
+```
+
+To get the link again, send the e-mail to `POST /auth/confirmation`:
+
+```http
+POST https://api.lpdata.io/auth/confirmation
+Content-Type: application/json
+
+{
+  "user": { "email": "owner@example.com" }
+}
+```
+
+The response is always `201 Created` with `{}`, whether the e-mail has an account or not. The e-mail goes out only to an account still waiting for confirmation.
+
+## Reset the password
+
+Someone who forgot the password asks for a link at `POST /auth/password`:
+
+```http
+POST https://api.lpdata.io/auth/password
+Content-Type: application/json
+
+{
+  "user": { "email": "owner@example.com" }
+}
+```
+
+The response is always `201 Created` with `{}`, whether the e-mail has an account or not. The link in the e-mail opens the dashboard at `https://dashboard.lpdata.io/reset-password?reset_password_token=<token>`. It is valid for 6 hours and works only once.
+
+With the token, `PUT /auth/password` sets the new password:
+
+```http
+PUT https://api.lpdata.io/auth/password
+Content-Type: application/json
+
+{
+  "user": {
+    "reset_password_token": "<token>",
+    "password": "<new-password>",
+    "password_confirmation": "<new-password>"
+  }
+}
+```
+
+The reset returns `204 No Content`, does not sign in, and ends the open sessions: refresh tokens are revoked, and access tokens already issued stay valid until they expire, for at most 2 hours. API tokens keep working. The account gets an e-mail about the change. An invalid, expired or already used token returns `422 Unprocessable Content`, with the errors by field:
+
+```json
+{ "errors": { "reset_password_token": ["is invalid"] } }
+```
+
+## Change the e-mail or the password
+
+`PUT /auth` changes the e-mail, the password or both, with the current password in `current_password`. The route accepts only the access token from sign-in; an API token gets `401 Unauthorized`.
+
+```http
+PUT https://api.lpdata.io/auth
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "user": {
+    "email": "new@example.com",
+    "password": "<new-password>",
+    "password_confirmation": "<new-password>",
+    "current_password": "<current-password>"
+  }
+}
+```
+
+Send only the fields that change, always with `current_password`. The change returns `204 No Content`. A wrong current password or invalid data returns `422 Unprocessable Content`, with the errors by field in `errors`.
+
+- **New e-mail:** takes effect only once confirmed. LPData sends the confirmation link to the new e-mail and a notice to the current one. Until confirmation, the account keeps the current e-mail.
+- **New password:** ends the open sessions, as the [reset](#reset-the-password) does, including the one that made the change. The account gets an e-mail about the change.
+
 ## Rate limits
 
-The sign-up, sign-in and refresh routes limit attempts:
+The sign-up, sign-in and refresh routes, and the ones that send e-mail, limit attempts:
 
 | Route | Counted by | Limit |
 | --- | --- | --- |
@@ -130,6 +232,10 @@ The sign-up, sign-in and refresh routes limit attempts:
 | `POST /auth/sign_in` | Email, ignoring case and surrounding spaces | 5 per minute |
 | `POST /auth/sign_up` | IP | 5 per hour |
 | `POST /auth/refresh` | IP | 30 per minute |
+| `POST /auth/confirmation` | IP | 10 per minute |
+| `POST /auth/confirmation` | Email, ignoring case and surrounding spaces | 5 per minute |
+| `POST /auth/password` | IP | 10 per minute |
+| `POST /auth/password` | Email, ignoring case and surrounding spaces | 5 per minute |
 
 Every attempt counts, successful ones included. When a limit is exceeded, the API returns `429 Too Many Requests` with the `Retry-After` header, in seconds: `60` for the per-minute limits and `3600` for sign-up.
 
@@ -208,6 +314,8 @@ An unknown or revoked API token returns `401 Unauthorized`:
 ```json
 { "error": "Invalid or revoked API token" }
 ```
+
+The API token of an account left unconfirmed for more than 7 days also returns `401 Unauthorized`, with `You have to confirm your email address before continuing.` in `error`.
 
 ### List API tokens
 

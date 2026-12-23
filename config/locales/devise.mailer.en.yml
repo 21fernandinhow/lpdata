@@ -1,0 +1,13 @@
+# Subjects of the e-mails Devise sends to users (#68). The e-mails are written
+# in Portuguese, like the dashboard their links open.
+en:
+  devise:
+    mailer:
+      confirmation_instructions:
+        user_subject: "Confirme seu e-mail no LPData"
+      reset_password_instructions:
+        user_subject: "Redefina sua senha do LPData"
+      password_change:
+        user_subject: "Sua senha do LPData foi alterada"
+      email_changed:
+        user_subject: "O e-mail da sua conta no LPData mudou"

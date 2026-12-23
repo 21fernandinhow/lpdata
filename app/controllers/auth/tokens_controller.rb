@@ -11,6 +11,8 @@ module Auth
       end
 
       user, refresh_token = result
+      return refuse_inactive(user) unless user.active_for_authentication?
+
       render json: {
         user: { id: user.id, email: user.email },
         access_token: TokenIssuer.access_token_for(user),

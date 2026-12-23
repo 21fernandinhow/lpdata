@@ -161,5 +161,6 @@ The server passes the API errors through without reformulating them.
 | Situation | What the agent receives |
 | --- | --- |
 | Missing, invalid or revoked API token | `401 Unauthorized` telling it to send a valid API token in `Authorization: Bearer <token>` |
+| Account left without e-mail confirmation for more than 7 days | `401 Unauthorized` saying to confirm the account's e-mail |
 | Document outside the contract | The list of validation messages, each with the field path |
 | Unknown `id` or `public_id`, or a resource owned by another account | `Landing page not found` or `Asset not found` |
