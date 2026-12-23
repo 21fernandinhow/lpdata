@@ -72,6 +72,15 @@ class McpServerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "the token of a user unconfirmed past seven days is refused with 401" do
+    travel 7.days + 1.minute do
+      mcp_request("tools/list")
+
+      assert_response :unauthorized
+      assert_includes response.body, "confirm the e-mail"
+    end
+  end
+
   test "the email and password headers no longer authenticate" do
     mcp_request("tools/list", nil, token: nil, headers: {
       "X-LPData-Email" => @user.email,

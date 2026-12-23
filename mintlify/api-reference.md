@@ -11,7 +11,7 @@ A URL base da API é `https://api.lpdata.io`; os endpoints abaixo são relativos
 
 ## Autenticação
 
-Endpoints marcados como autenticados exigem `Authorization: Bearer <token>`, com o token de acesso do login ou um [token de API](/authentication#tokens-de-api). As rotas de tokens de API aceitam só o token de acesso. Login e cadastro não exigem token. `POST /auth/refresh` recebe o refresh token no corpo. `DELETE /auth/sign_out` exige o refresh token no corpo; o access token no header é opcional, mas recomendado.
+Endpoints marcados como autenticados exigem `Authorization: Bearer <token>`, com o token de acesso do login ou um [token de API](/authentication#tokens-de-api). As rotas de tokens de API aceitam só o token de acesso. Login, cadastro, confirmação de e-mail e redefinição de senha não exigem token. `PUT /auth` aceita só o token de acesso. `POST /auth/refresh` recebe o refresh token no corpo. `DELETE /auth/sign_out` exige o refresh token no corpo; o access token no header é opcional, mas recomendado.
 
 | Método | Endpoint | Acesso | Sucesso |
 | --- | --- | --- | --- |
@@ -20,6 +20,11 @@ Endpoints marcados como autenticados exigem `Authorization: Bearer <token>`, com
 | `POST` | `/auth/refresh` | Refresh token no JSON | `200 OK`; usuário e novo par de tokens |
 | `GET` | `/auth/me` | Bearer | `200 OK`; usuário autenticado |
 | `DELETE` | `/auth/sign_out` | Refresh token no JSON; Bearer opcional | `204 No Content` |
+| `GET` | `/auth/confirmation` | Token de confirmação na query | `200 OK`; usuário confirmado |
+| `POST` | `/auth/confirmation` | Público | `201 Created`; reenvia o link de confirmação |
+| `POST` | `/auth/password` | Público | `201 Created`; envia o link de redefinição de senha |
+| `PUT` | `/auth/password` | Token de redefinição no JSON | `204 No Content`; senha redefinida |
+| `PUT` | `/auth` | Bearer com token de acesso e senha atual no JSON | `204 No Content`; e-mail ou senha trocados |
 | `POST` | `/auth/api_tokens` | Bearer com token de acesso | `201 Created`; token de API, com o `token` visível só nesta resposta |
 | `GET` | `/auth/api_tokens` | Bearer com token de acesso | `200 OK`; tokens de API da conta, sem o `token` |
 | `DELETE` | `/auth/api_tokens/:id` | Bearer com token de acesso | `204 No Content` |
@@ -60,8 +65,8 @@ O endpoint fala o transporte Streamable HTTP do MCP e é feito para um cliente M
 
 | Código | Quando ocorre |
 | --- | --- |
-| `401 Unauthorized` | Token ausente, inválido ou revogado, ou credenciais de login incorretas |
+| `401 Unauthorized` | Token ausente, inválido ou revogado, credenciais de login incorretas, ou conta sem confirmação há mais de 7 dias |
 | `403 Forbidden` | Token de API enviado a uma rota de tokens de API, que exige o token de acesso |
 | `404 Not Found` | Identificador inexistente ou recurso que não pertence ao usuário autenticado |
-| `422 Unprocessable Content` | Dados de cadastro, Landing Page ou Asset inválidos; o corpo traz `errors` com as mensagens |
-| `429 Too Many Requests` | Limite excedido na leitura pública (veja [Limite de leituras](/public-content#limite-de-leituras)) ou no cadastro, login e refresh (veja [Limite de tentativas](/authentication#limite-de-tentativas)); consulte o header `Retry-After` |
+| `422 Unprocessable Content` | Dados de cadastro, Landing Page ou Asset inválidos; o corpo traz `errors` com as mensagens. Nas rotas de confirmação, senha e troca de e-mail, os erros vêm por campo (veja [Autenticação](/authentication#confirmar-o-e-mail)) |
+| `429 Too Many Requests` | Limite excedido na leitura pública (veja [Limite de leituras](/public-content#limite-de-leituras)) ou no cadastro, login, refresh, reenvio de confirmação e pedido de redefinição de senha (veja [Limite de tentativas](/authentication#limite-de-tentativas)); consulte o header `Retry-After` |

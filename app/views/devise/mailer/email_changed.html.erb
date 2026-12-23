@@ -1,0 +1,6 @@
+<% if @resource.unconfirmed_email? %>
+  <p>Recebemos um pedido para trocar o e-mail da sua conta no LPData para <%= @resource.unconfirmed_email %>. A troca só vale depois que o novo e-mail for confirmado.</p>
+<% else %>
+  <p>O e-mail da sua conta no LPData foi trocado para <%= @resource.email %>.</p>
+<% end %>
+<p>Se não foi você, redefina a senha agora pela opção "Esqueci minha senha" no login do dashboard.</p>

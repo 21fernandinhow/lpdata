@@ -161,5 +161,6 @@ O servidor repassa os erros da API sem reformular.
 | Situação | O que o agente recebe |
 | --- | --- |
 | Token de API ausente, inválido ou revogado | `401 Unauthorized` dizendo para enviar um token de API válido em `Authorization: Bearer <token>` |
+| Conta sem confirmação de e-mail há mais de 7 dias | `401 Unauthorized` dizendo para confirmar o e-mail da conta |
 | Documento fora do contrato | A lista de mensagens de validação, cada uma com o caminho do campo |
 | `id` ou `public_id` inexistente, ou recurso de outra conta | `Landing page not found` ou `Asset not found` |

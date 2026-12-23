@@ -68,6 +68,32 @@ class AuthRateLimitTest < ActionDispatch::IntegrationTest
     assert_too_many_requests retry_after: 60
   end
 
+  # The two endpoints that send e-mail to any address with an account share the
+  # limits of sign in, so neither becomes a way to flood an inbox (#68).
+  [ "/auth/confirmation", "/auth/password" ].each do |path|
+    test "#{path} allows ten requests per minute from one IP" do
+      10.times do |attempt|
+        post path, params: { user: { email: "person#{attempt}@example.com" } }, as: :json
+        assert_response :created
+      end
+
+      post path, params: { user: { email: "owner@example.com" } }, as: :json
+
+      assert_too_many_requests retry_after: 60
+    end
+
+    test "#{path} allows five requests per minute for one email, whatever the IP" do
+      5.times do |attempt|
+        post path, params: { user: { email: "owner@example.com" } }, env: { "REMOTE_ADDR" => "203.0.113.#{attempt}" }, as: :json
+        assert_response :created
+      end
+
+      post path, params: { user: { email: " Owner@Example.com " } }, env: { "REMOTE_ADDR" => "203.0.113.99" }, as: :json
+
+      assert_too_many_requests retry_after: 60
+    end
+  end
+
   private
 
   def sign_in(email, password, ip: "198.51.100.1")

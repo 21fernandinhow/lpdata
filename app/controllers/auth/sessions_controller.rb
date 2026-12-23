@@ -7,6 +7,8 @@ module Auth
       user = User.find_for_authentication(email: session_params[:email])
 
       if user&.valid_password?(session_params[:password])
+        return refuse_inactive(user) unless user.active_for_authentication?
+
         render json: {
           user: { id: user.id, email: user.email },
           **TokenIssuer.call(user)
@@ -32,12 +34,6 @@ module Auth
 
     def session_params
       params.require(:user).permit(:email, :password)
-    end
-
-    # The same normalization Devise applies on sign in, so every spelling of an
-    # address counts against one budget.
-    def normalized_email
-      params.dig(:user, :email).to_s.strip.downcase
     end
   end
 end

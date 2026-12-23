@@ -1,7 +1,18 @@
 Rails.application.routes.draw do
   devise_for :users, skip: :all
 
-  post "auth/sign_up", to: "auth/registrations#create"
+  # Routes served by Devise controllers, which need the Devise scope. Sign up is
+  # the API's own action; the rest are Devise's, under Devise's names, behind
+  # /auth (#68). The links in e-mails open dashboard pages, which call these.
+  devise_scope :user do
+    post "auth/sign_up", to: "auth/registrations#create"
+    get "auth/confirmation", to: "auth/confirmations#show"
+    post "auth/confirmation", to: "auth/confirmations#create"
+    post "auth/password", to: "auth/passwords#create"
+    put "auth/password", to: "auth/passwords#update"
+    put "auth", to: "auth/registrations#update"
+  end
+
   post "auth/sign_in", to: "auth/sessions#create"
   delete "auth/sign_out", to: "auth/sessions#destroy"
   post "auth/refresh", to: "auth/tokens#refresh"
