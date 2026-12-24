@@ -1,6 +1,6 @@
 ---
 title: Assets
-description: Envie e gerencie arquivos para usar nos documentos de conteúdo.
+description: Envie imagens e outros arquivos ao LPData com POST /assets e use a public_url retornada nos Campos Editáveis do tipo hosted_file.
 ---
 
 # Gerencie Assets

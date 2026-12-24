@@ -1,6 +1,6 @@
 ---
 title: Dashboard
-description: Altere os textos, links e imagens das suas Landing Pages sem programar.
+description: Edite textos, números, links e imagens das suas landing pages no Dashboard do LPData, por formulário ou em JSON, sem programar e sem novo deploy.
 ---
 
 # Edite pelo Dashboard

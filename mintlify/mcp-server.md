@@ -1,6 +1,6 @@
 ---
 title: Servidor MCP
-description: Conecte um agente ao LPData e gerencie o conteúdo conversando com ele.
+description: Conecte o Claude Code ou outro cliente MCP ao servidor MCP do LPData em https://api.lpdata.io/mcp para criar e editar landing pages conversando com um agente.
 ---
 
 # Gerencie o conteúdo por um agente

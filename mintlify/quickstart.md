@@ -1,6 +1,6 @@
 ---
 title: Primeiros passos
-description: Conecte sua aplicação à API do LPData e publique conteúdo de uma Landing Page.
+description: Crie uma conta no LPData, publique uma Landing Page pela API e leia o conteúdo em JSON na sua aplicação em poucos minutos.
 ---
 
 # Conecte sua aplicação ao LPData

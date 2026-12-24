@@ -25,6 +25,15 @@
       "href": "https://dashboard.lpdata.io"
     }
   },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity"
+    ]
+  },
   "navigation": {
     "global": {
       "anchors": [
@@ -51,7 +60,8 @@
           {
             "group": "Consumir conteúdo",
             "pages": [
-              "public-content"
+              "public-content",
+              "nextjs"
             ]
           },
           {
@@ -71,7 +81,9 @@
           {
             "group": "Referência",
             "pages": [
-              "api-reference"
+              "api-reference",
+              "faq",
+              "glossary"
             ]
           }
         ]
@@ -90,7 +102,8 @@
           {
             "group": "Consume content",
             "pages": [
-              "en/public-content"
+              "en/public-content",
+              "en/nextjs"
             ]
           },
           {
@@ -110,7 +123,9 @@
           {
             "group": "Reference",
             "pages": [
-              "en/api-reference"
+              "en/api-reference",
+              "en/faq",
+              "en/glossary"
             ]
           }
         ]

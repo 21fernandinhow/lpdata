@@ -1,6 +1,6 @@
 ---
 title: Autenticação
-description: Crie uma conta, autentique requisições e mantenha tokens válidos.
+description: "Autentique a API do LPData com token Bearer: cadastro, login, refresh, confirmação de e-mail, redefinição de senha e tokens de API revogáveis."
 ---
 
 # Autentique as operações de gerenciamento

@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: Connect an agent to LPData and manage content by talking to it.
+description: Connect Claude Code or another MCP client to the LPData MCP server at https://api.lpdata.io/mcp to create and edit landing pages by talking to an agent.
 ---
 
 # Manage content through an agent

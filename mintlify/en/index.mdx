@@ -1,11 +1,14 @@
 ---
 title: LPData
-description: A platform to manage and serve landing-page content through an API.
+description: LPData is a simple, flexible headless CMS for landing pages. Your frontend fetches the content as JSON from an API, and you change it without redeploying.
 ---
 
-# Manage and serve your landing-page content without redeploying your frontend
+# Headless CMS for landing pages: simple and flexible
 
-LPData is a platform to **manage and serve landing-page content through an API**. Your frontend handles the layout; LPData stores the text, links, numbers, and files shown on the page. To change the content, you update LPData, without touching your code or redeploying your site.
+LPData is a **headless CMS for landing pages**, built to be simple and flexible. Your frontend handles the layout; LPData stores the text, links, numbers, and files shown on the page and serves them as JSON through an API. To change the content, you update LPData, without touching your code or redeploying your site.
+
+- **Simple**: a Landing Page has a single Content Document. The public read is a `GET` with no token.
+- **Flexible**: you do not model content types first. The document has the JSON structure your frontend already expects, and it works with any framework, such as [Next.js](/en/nextjs).
 
 ## How it works
 
@@ -33,7 +36,7 @@ LPData is a platform to **manage and serve landing-page content through an API**
 | Serves content publicly by Public ID | Fetches the content and builds the page |
 | Authenticates who manages the content | Provides an editing experience, if you need one |
 
-LPData is API-only: it has no visual editor and does not host pages.
+LPData does not host or render pages, and it is not a visual page builder. To edit content without coding, use the [Dashboard](/en/dashboard).
 
 ## Start here
 
@@ -47,6 +50,9 @@ LPData is API-only: it has no visual editor and does not host pages.
   <Card title="Read published content" icon="globe" href="/en/public-content">
     Public reads in the consumer application and rate limits.
   </Card>
+  <Card title="Use with Next.js" icon="react" href="/en/nextjs">
+    Fetch content in a Server Component with caching and revalidation.
+  </Card>
   <Card title="Landing Pages" icon="file-lines" href="/en/landing-pages">
     Content Document, allowed hosts, and management.
   </Card>
@@ -58,5 +64,11 @@ LPData is API-only: it has no visual editor and does not host pages.
   </Card>
   <Card title="API reference" icon="code" href="/en/api-reference">
     Full endpoint list, access rules, and error responses.
+  </Card>
+  <Card title="FAQ" icon="circle-question" href="/en/faq">
+    Short answers to the most common questions about LPData.
+  </Card>
+  <Card title="Glossary" icon="book" href="/en/glossary">
+    What each term in this documentation means.
   </Card>
 </CardGroup>
