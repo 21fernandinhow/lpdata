@@ -1,6 +1,6 @@
 ---
 title: Landing Pages
-description: Crie, atualize e publique o Documento de Conteúdo de uma Landing Page.
+description: Crie, liste, atualize e exclua Landing Pages pela API do LPData. O Documento de Conteúdo é um JSON livre em que cada valor tem value e type.
 ---
 
 # Gerencie suas Landing Pages

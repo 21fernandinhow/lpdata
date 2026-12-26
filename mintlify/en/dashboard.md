@@ -1,6 +1,6 @@
 ---
 title: Dashboard
-description: Change the text, links, and images of your Landing Pages without coding.
+description: Edit the text, numbers, links, and images of your landing pages in the LPData Dashboard, with a form or in JSON, without coding or redeploying.
 ---
 
 # Edit with the Dashboard

@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: LPData API endpoints, authentication, and responses.
+description: Every endpoint of the LPData REST API, with method, required access, success response, and error codes.
 ---
 
 # API reference

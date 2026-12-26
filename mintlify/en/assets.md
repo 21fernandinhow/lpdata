@@ -1,6 +1,6 @@
 ---
 title: Assets
-description: Upload and manage files for use in Content Documents.
+description: Upload images and other files to LPData with POST /assets and use the returned public_url in Editable Fields of type hosted_file.
 ---
 
 # Manage Assets

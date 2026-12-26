@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Connect your application to the LPData API and publish Landing Page content.
+description: Create an LPData account, publish a Landing Page through the API, and read its content as JSON in your application in minutes.
 ---
 
 # Connect your application to LPData

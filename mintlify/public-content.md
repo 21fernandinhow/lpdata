@@ -1,6 +1,6 @@
 ---
 title: Ler conteúdo publicado
-description: Busque o Documento de Conteúdo de uma Landing Page na sua aplicação consumidora.
+description: Leia o conteúdo de uma landing page com GET /landing_pages/<public_id>, sem token. A resposta é o JSON do documento; o limite é de 1.000 ou 30 leituras por minuto.
 ---
 
 # Leia o conteúdo na aplicação consumidora

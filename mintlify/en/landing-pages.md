@@ -1,6 +1,6 @@
 ---
 title: Landing Pages
-description: Create, update, and publish a Landing Page Content Document.
+description: Create, list, update, and delete Landing Pages through the LPData API. The Content Document is free-form JSON where every value has value and type.
 ---
 
 # Manage your Landing Pages

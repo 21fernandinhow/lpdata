@@ -1,6 +1,6 @@
 ---
 title: Read published content
-description: Fetch a Landing Page's Content Document from your consumer application.
+description: Read a landing page's content with GET /landing_pages/<public_id>, no token required. The response is the document's JSON; the limit is 1,000 or 30 reads per minute.
 ---
 
 # Read content in the consumer application
